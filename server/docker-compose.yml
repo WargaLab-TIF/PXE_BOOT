@@ -1,0 +1,17 @@
+services:
+  labtif-pxe-boot:
+    image: docker.io/carnyc/pxe-boot0r:latest
+    container_name: labtif-pxe-boot
+    network_mode: host
+    privileged: false
+    restart: unless-stopped
+    env_file: ".env"
+    environment:
+      DHCP_MODE: ${DHCP_MODE}
+      PXE_SERVER_IP: ${PXE_SERVER_IP}
+      WIN_INSTALL_MODE: http
+      MENU_TITLE: "OC LAB INSTALLER - HEHE BABAH TAH"
+    volumes:
+      - ./isos:/srv/isos:ro
+      - ./entrypoint-wrapper.sh:/entrypoint-wrapper.sh:ro
+    entrypoint: ["/entrypoint-wrapper.sh"]

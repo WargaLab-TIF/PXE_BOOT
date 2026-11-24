@@ -1,0 +1,10 @@
+#!ipxe
+echo [info] Mengambil IP via DHCP...
+dhcp || goto failed
+echo [info] IP: ${ip} | Gateway: ${gateway}
+echo [info] Menghubungi http://10.5.7.229/tftp/menu.ipxe ...
+chain http://10.5.7.229/tftp/menu.ipxe || goto failed
+
+:failed
+echo [error] Gagal boot via jaringan.
+shell

@@ -1,0 +1,3 @@
+server/.env
+*.qcow2
+server/isos/*.iso
