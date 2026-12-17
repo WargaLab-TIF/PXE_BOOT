@@ -1,10 +1,59 @@
 #!ipxe
-echo [info] Mengambil IP via DHCP...
-dhcp || goto failed
-echo [info] IP: ${ip} | Gateway: ${gateway}
-echo [info] Menghubungi http://10.5.7.229/tftp/menu.ipxe ...
-chain http://10.5.7.229/tftp/menu.ipxe || goto failed
+set server_ip 10.5.7.125
 
-:failed
-echo [error] Gagal boot via jaringan.
+:start
+menu Pilih Mode Jaringan iPXE
+item dhcp    Otomatis (DHCP)
+item static  Manual IP (Prompt Static IP)
+item shell   Masuk ke iPXE Shell
+choose --default static --timeout 5000 mode || goto start
+goto ${mode}
+
+:dhcp
+echo [info] Mengambil IP via DHCP...
+dhcp || goto dhcp_fail
+goto boot
+
+:dhcp_fail
+echo [error] DHCP gagal!
+prompt Tekan tombol apa saja untuk kembali ke menu...
+goto start
+
+:static
+ifclose
+set net0/ip 10.5.7.200
+set net0/netmask 255.255.255.0
+set net0/gateway 10.5.7.1
+
+echo
+echo === Konfigurasi IP Manual (Tekan Enter untuk pakai default) ===
+echo -n IP Client [default ${net0/ip}]: 
+read net0/ip
+echo -n Netmask   [default ${net0/netmask}]: 
+read net0/netmask
+echo -n Gateway   [default ${net0/gateway}]: 
+read net0/gateway
+echo -n IP Server [default ${server_ip}]: 
+read server_ip
+
+ifopen net0 || goto static_fail
+goto boot
+
+:static_fail
+echo [error] Gagal membuka interface net0!
+prompt Tekan tombol apa saja untuk kembali ke menu...
+goto start
+
+:boot
+echo
+echo [info] IP: ${net0/ip} | Netmask: ${net0/netmask} | Gateway: ${net0/gateway}
+echo [info] Menghubungi http://${server_ip}/tftp/menu.ipxe ...
+chain http://${server_ip}/tftp/menu.ipxe || goto chain_fail
+
+:chain_fail
+echo [error] Gagal menghubungi server PXE!
+prompt Tekan tombol apa saja untuk kembali ke menu...
+goto start
+
+:shell
 shell
